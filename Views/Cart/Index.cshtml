@@ -1,0 +1,91 @@
+@model IEnumerable<CartItem>
+@{
+    ViewData["Title"] = "Shopping Cart";
+    var total = Model.Sum(c => c.Product!.Price * c.Quantity);
+}
+
+<h2 class="mb-4"><i class="bi bi-cart3"></i> Shopping Cart</h2>
+
+@if (TempData["CartMessage"] is string cartMsg)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle me-1"></i> @cartMsg
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        Your cart is empty. <a asp-controller="Products" asp-action="Index">Continue shopping</a>.
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Product</th>
+                    <th>Price</th>
+                    <th style="width: 150px;">Quantity</th>
+                    <th>Subtotal</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                @if (!string.IsNullOrEmpty(item.Product?.ImageUrl))
+                                {
+                                    <img src="@item.Product.ImageUrl" alt="@item.Product.Name" class="rounded me-3" style="width: 60px; height: 60px; object-fit: cover;" />
+                                }
+                                <div>
+                                    <a asp-controller="Products" asp-action="Details" asp-route-id="@item.ProductId" class="text-decoration-none">
+                                        @item.Product?.Name
+                                    </a>
+                                </div>
+                            </div>
+                        </td>
+                        <td>$@item.Product!.Price.ToString("F2")</td>
+                        <td>
+                            <form asp-action="Update" method="post" class="d-flex">
+                                <input type="hidden" name="id" value="@item.Id" />
+                                <input type="number" name="quantity" value="@item.Quantity" min="1" class="form-control form-control-sm me-1" style="width: 70px;" />
+                                <button type="submit" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-clockwise"></i></button>
+                            </form>
+                        </td>
+                        <td>$@((item.Product!.Price * item.Quantity).ToString("F2"))</td>
+                        <td>
+                            <form asp-action="Remove" method="post">
+                                <input type="hidden" name="id" value="@item.Id" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="row justify-content-end">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Order Summary</h5>
+                    <hr />
+                    <div class="d-flex justify-content-between">
+                        <strong>Total:</strong>
+                        <strong class="text-success">$@total.ToString("F2")</strong>
+                    </div>
+                    <a asp-controller="Orders" asp-action="Checkout" class="btn btn-primary w-100 mt-3">
+                        <i class="bi bi-credit-card"></i> Proceed to Checkout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+}

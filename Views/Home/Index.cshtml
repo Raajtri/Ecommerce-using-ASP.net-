@@ -1,0 +1,68 @@
+﻿@model IEnumerable<Product>
+@{
+    ViewData["Title"] = "Home";
+}
+
+<div class="bg-light p-5 rounded-3 mb-4">
+    <div class="container-fluid py-3">
+        <h1 class="display-5 fw-bold"><i class="bi bi-shop"></i> Welcome to EcommerceStore</h1>
+        <p class="col-md-8 fs-5">Discover amazing products at great prices. Shop electronics, clothing, books, and more.</p>
+        <a class="btn btn-primary btn-lg" asp-controller="Products" asp-action="Index">
+            <i class="bi bi-bag"></i> Shop Now
+        </a>
+    </div>
+</div>
+
+<h2 class="mb-4">Featured Products</h2>
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
+    @foreach (var product in Model)
+    {
+        <div class="col">
+            <div class="card h-100 shadow-sm">
+                <a asp-controller="Products" asp-action="Details" asp-route-id="@product.Id" class="text-decoration-none">
+                    @if (!string.IsNullOrEmpty(product.ImageUrl))
+                    {
+                        <img src="@product.ImageUrl" class="card-img-top" alt="@product.Name" style="height: 200px; object-fit: cover;" />
+                    }
+                    else
+                    {
+                        <div class="bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                            <i class="bi bi-image text-muted" style="font-size: 3rem;"></i>
+                        </div>
+                    }
+                </a>
+                <div class="card-body d-flex flex-column">
+                    <a asp-controller="Products" asp-action="Details" asp-route-id="@product.Id" class="text-decoration-none text-dark">
+                        <h5 class="card-title">@product.Name</h5>
+                    </a>
+                    <p class="text-muted small">@product.Category?.Name</p>
+                    <p class="card-text flex-grow-1">@(product.Description?.Length > 80 ? product.Description[..80] + "..." : product.Description)</p>
+                    <span class="h5 text-success">$@product.Price.ToString("F2")</span>
+                    @if (product.Stock > 0)
+                    {
+                        <div class="d-flex gap-2 mt-2">
+                            <form asp-controller="Cart" asp-action="Add" method="post" class="flex-grow-1">
+                                <input type="hidden" name="productId" value="@product.Id" />
+                                <input type="hidden" name="quantity" value="1" />
+                                <button type="submit" class="btn btn-outline-primary btn-sm w-100">
+                                    <i class="bi bi-cart-plus"></i> Add to Cart
+                                </button>
+                            </form>
+                            <form asp-controller="Cart" asp-action="BuyNow" method="post" class="flex-grow-1">
+                                <input type="hidden" name="productId" value="@product.Id" />
+                                <input type="hidden" name="quantity" value="1" />
+                                <button type="submit" class="btn btn-success btn-sm w-100">
+                                    <i class="bi bi-lightning"></i> Buy Now
+                                </button>
+                            </form>
+                        </div>
+                    }
+                    else
+                    {
+                        <span class="badge bg-danger mt-2">Out of Stock</span>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>

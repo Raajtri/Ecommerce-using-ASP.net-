@@ -1,0 +1,66 @@
+@model IEnumerable<Order>
+@{
+    ViewData["Title"] = "My Orders";
+}
+
+<h2 class="mb-4"><i class="bi bi-bag-check"></i> My Orders</h2>
+
+@if (TempData["OrderSuccess"] is string successMsg)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle me-1"></i> @successMsg
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        You haven't placed any orders yet. <a asp-controller="Products" asp-action="Index">Start shopping</a>.
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var order in Model)
+        {
+            var badgeClass = order.Status switch
+            {
+                "Pending" => "bg-warning text-dark",
+                "Processing" => "bg-info",
+                "Shipped" => "bg-primary",
+                "Delivered" => "bg-success",
+                "Cancelled" => "bg-danger",
+                _ => "bg-secondary"
+            };
+            <div class="col-md-6">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <strong>Order #@order.Id</strong>
+                        <span class="badge @badgeClass">@order.Status</span>
+                    </div>
+                    <div class="card-body">
+                        <p class="text-muted small mb-2">
+                            <i class="bi bi-calendar me-1"></i> @order.OrderDate.ToString("MMM dd, yyyy hh:mm tt")
+                        </p>
+                        <ul class="list-unstyled mb-3">
+                            @foreach (var item in order.OrderItems)
+                            {
+                                <li class="d-flex justify-content-between border-bottom py-1">
+                                    <span>@item.ProductName <span class="text-muted">x@item.Quantity</span></span>
+                                    <span>$@((item.UnitPrice * item.Quantity).ToString("F2"))</span>
+                                </li>
+                            }
+                        </ul>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h5 class="text-success mb-0">Total: $@order.TotalAmount.ToString("F2")</h5>
+                            <a asp-action="Details" asp-route-id="@order.Id" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-eye"></i> View Details
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
